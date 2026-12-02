@@ -35,12 +35,18 @@ class SensException extends Exception
      * Guzzle 은 4xx/5xx 에서 예외를 던지므로, SENS 가 내려준 errorCode /
      * errorMessage 는 이 경로에서만 확인할 수 있다.
      *
+     * Guzzle 7 의 RequestException 은 getResponse() 로 null 이나 응답을 주지만,
+     * Guzzle 8 은 응답이 있는 실패만 ResponseException(하위 클래스)으로 던지고
+     * RequestException 에서는 getResponse() 자체를 없앴다. 7 에는
+     * ResponseException 이 없으므로 instanceof 대신 메서드 존재로 판단해야 두
+     * 버전에서 모두 응답을 잃지 않는다.
+     *
      * @param  \GuzzleHttp\Exception\RequestException  $exception
      * @return \Daworks\Sens\Exceptions\SensException
      */
     public static function fromRequestException(RequestException $exception)
     {
-        $response = $exception->getResponse();
+        $response = method_exists($exception, 'getResponse') ? $exception->getResponse() : null;
         $body = static::decodeResponse($response);
 
         $instance = new static(

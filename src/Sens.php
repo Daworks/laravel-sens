@@ -83,9 +83,32 @@ abstract class Sens implements SensContract
     protected function httpClient()
     {
         return $this->http ?: $this->http = new Client([
-            'connect_timeout' => $this->config['http_connect_timeout'] ?? 5,
-            'timeout' => $this->config['http_timeout'] ?? 10,
+            'connect_timeout' => $this->timeoutOption('http_connect_timeout', 5),
+            'timeout' => $this->timeoutOption('http_timeout', 10),
         ]);
+    }
+
+    /**
+     * 설정의 타임아웃 값을 숫자로 읽는다.
+     *
+     * 예전에 퍼블리시한 설정 파일은 env() 값을 (int) 로 감싸지 않아 "10" 같은
+     * 문자열이 들어온다. Guzzle 7 은 이를 받아 주지만 Guzzle 8 은 요청 시점에
+     * InvalidArgumentException 을 던지므로, 숫자 문자열은 숫자로 바꾸고 숫자가
+     * 아닌 값은 기본값으로 돌린다.
+     *
+     * @param  string  $key
+     * @param  int|float  $default
+     * @return int|float
+     */
+    protected function timeoutOption($key, $default)
+    {
+        $value = $this->config[$key] ?? null;
+
+        if (is_int($value) || is_float($value)) {
+            return $value;
+        }
+
+        return is_string($value) && is_numeric($value) ? $value + 0 : $default;
     }
 
     /**

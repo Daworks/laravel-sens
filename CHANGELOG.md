@@ -3,6 +3,31 @@
 이 파일은 [Keep a Changelog](https://keepachangelog.com/) 형식을 따르며,
 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [1.5.0] - 2026-12-03
+
+### 추가
+
+- `guzzlehttp/guzzle` 8을 지원합니다. 의존성 제약을 `^7.2`에서 `^7.2|^8.0`으로 넓혔고,
+  CI가 라라벨·PHP 조합마다 Guzzle 7과 8을 모두 설치해 테스트합니다.
+
+### 수정
+
+- Guzzle 8에서 응답 없이 실패한 요청(`RequestException`)이 `SensException`이 아니라
+  `Error`(`Call to undefined method getResponse()`)로 터지던 문제를 고쳤습니다. Guzzle 8은
+  응답이 있는 실패만 `ResponseException`으로 던지고 `RequestException`에서는
+  `getResponse()`를 없앴습니다. 이제 두 버전 모두 응답이 있으면 상태 코드와 본문을 담고,
+  없으면 상태 코드 없이 `SensException`으로 감쌉니다.
+- `http_timeout` / `http_connect_timeout`에 `"10"` 같은 숫자 문자열이 들어와도 숫자로 바꿔
+  넘깁니다. 예전에 퍼블리시한 설정 파일은 `env()` 값을 `(int)`로 감싸지 않는데, Guzzle 8은
+  문자열 타임아웃을 요청 시점에 `InvalidArgumentException`으로 거부합니다. 숫자가 아닌 값은
+  기본값(5초 / 10초)을 씁니다.
+
+### 확인
+
+- Guzzle 8은 헤더 값으로 문자열만 받고, HTTP 메서드를 받은 대소문자 그대로 보냅니다. 서명
+  헤더(`x-ncp-apigw-timestamp` 등)는 이미 문자열로, 메서드는 대문자로 보내고 있었으며, 이를
+  고정하는 회귀 테스트를 추가했습니다.
+
 ## [1.4.0] - 2026-08-07
 
 ### 추가
@@ -101,6 +126,8 @@
 - [seungmun/laravel-sens](https://github.com/seungmun/laravel-sens)를 포크해 라라벨
   9.x ~ 12.x에서 동작하도록 고친 첫 릴리즈입니다.
 
+[1.5.0]: https://github.com/Daworks/laravel-sens/compare/1.4.0...1.5.0
+[1.4.0]: https://github.com/Daworks/laravel-sens/compare/1.3.2...1.4.0
 [1.3.2]: https://github.com/Daworks/laravel-sens/compare/1.3.1...1.3.2
 [1.3.1]: https://github.com/Daworks/laravel-sens/compare/1.3.0...1.3.1
 [1.3.0]: https://github.com/Daworks/laravel-sens/compare/1.2.0...1.3.0
